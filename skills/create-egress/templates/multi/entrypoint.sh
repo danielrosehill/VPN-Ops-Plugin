@@ -26,6 +26,20 @@ CFG
   echo "$cc http=$http socks=$socks info=127.0.0.1:$info"
   wireproxy --config "$D/$cc.wireproxy" --info "127.0.0.1:$info" --silent &
 done
+# Optional Tor egress: SOCKS5 on $TOR_SOCKS_PORT, HTTP CONNECT tunnel on $TOR_HTTP_PORT.
+if [ -n "${TOR_SOCKS_PORT:-}" ]; then
+  cat > "$D/torrc" <<TORRC
+DataDirectory /var/lib/tor
+ClientOnly 1
+AvoidDiskWrites 1
+SocksPort 0.0.0.0:$TOR_SOCKS_PORT
+HTTPTunnelPort 0.0.0.0:${TOR_HTTP_PORT:-8118}
+SocksPolicy accept 10.0.0.0/8, accept 172.16.0.0/12, accept 192.168.0.0/16, accept 127.0.0.0/8, reject *
+Log notice stdout
+TORRC
+  echo "TOR socks=$TOR_SOCKS_PORT http-connect=${TOR_HTTP_PORT:-8118}"
+  tor -f "$D/torrc" &
+fi
 unset $(env | sed -n 's/^\(EGRESS_WG_[A-Z]*_CONF_B64\)=.*/\1/p') 2>/dev/null || true
 # exit as soon as any tunnel dies
 while :; do

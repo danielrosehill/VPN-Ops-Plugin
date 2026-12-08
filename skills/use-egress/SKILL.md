@@ -14,7 +14,8 @@ Route one job through an egress made by `create-egress`, so it never leaves from
   `CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" PLUGIN_DATA_OVERRIDE="${user_config.data_dir}" bash "${CLAUDE_PLUGIN_ROOT}/scripts/overlay-paths.sh" dir`).
   With one egress, use it. With none, run `create-egress` first. **Never use an egress whose
   entry has `agent_use: false`** (the user reserved it, e.g. for streaming); pick another country
-  or ask.
+  or ask. For OSINT, prefer a VPN country the target expects (stable exit); use the Tor egress
+  (`tor-egress`) when the VPN provider shouldn't see the traffic either, or for `.onion`.
 
 ## Steps
 
@@ -30,6 +31,7 @@ Route one job through an egress made by `create-egress`, so it never leaves from
    | curl | `curl -x <proxy> …`, or SOCKS5: `curl --socks5-hostname <addr> …` |
    | Python requests / most CLIs | `HTTPS_PROXY=<proxy> HTTP_PROXY=<proxy> <cmd>` |
    | Playwright / Chromium | launch with `--proxy-server=<proxy>` |
+   | Tor | SOCKS5 with remote DNS (`--socks5-hostname <addr>:9050`); HTTP CONNECT `:8118` is HTTPS-only |
 
 3. **Post-check** for long jobs: run step 1 again. If it fails now, mark the results from the
    failure window as suspect.

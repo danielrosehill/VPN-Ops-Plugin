@@ -1,6 +1,6 @@
 name: ${STACK}
 
-# Several WireGuard egresses in one container (wireproxy, userspace: no NET_ADMIN, no tun device).
+# Several WireGuard egresses (and optionally Tor) in one container (wireproxy, userspace: no NET_ADMIN, no tun device).
 # EGRESS_LIST: space-separated CC:HTTPPORT:SOCKSPORT. For each CC, .env holds EGRESS_WG_<CC>_CONF_B64
 # (base64 of that country's WireGuard .conf). Add one ports pair per country, bound to BIND_IP.
 services:
@@ -10,11 +10,16 @@ services:
     container_name: ${STACK}
     restart: unless-stopped
     read_only: true
-    tmpfs: ["/run/egress:size=1m,mode=0700,uid=10001"]
+    tmpfs:
+      - "/run/egress:size=1m,mode=0700,uid=10001"
+      - "/var/lib/tor:size=64m,mode=0700,uid=10001"   # only used when Tor is on
     env_file: .env
     environment:
       TZ: ${TZ}
       EGRESS_LIST: "${EGRESS_LIST}"
+      # Tor (optional, skill tor-egress): uncomment to add a Tor SOCKS5 + HTTP CONNECT egress
+      # TOR_SOCKS_PORT: "9050"
+      # TOR_HTTP_PORT: "8118"
     ports:
       # - "${BIND_IP}:8881:8881"   # CC1 HTTP
       # - "${BIND_IP}:1081:1081"   # CC1 SOCKS5
