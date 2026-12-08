@@ -69,7 +69,7 @@ deployment conventions (stack root, register, logging) and follow them over the 
 5. **Verify the egress from the host:**
    `bash "${CLAUDE_PLUGIN_ROOT}/scripts/egress-check.sh" http://127.0.0.1:<port> "<home ISP org or ASN>"`.
    It must return `ok: true` with the VPN provider's org, not the home ISP.
-6. **Verify fail-closed:** `docker exec <name> sh -c 'ip link set wg0 down'` (or stop the tunnel),
+6. **Verify fail-closed:** `docker exec <name> ip link set tun0 down` (gluetun names the WireGuard interface `tun0`, not `wg0`; check with `docker exec <name> ip -br link`),
    re-run step 5 and confirm it fails, then `docker restart <name>` and confirm step 5 passes again.
 7. **Record** the egress in `egresses.json` and in the host's own change log. Report: the proxy URL,
    location, provider org seen in step 5, and where the secret lives.
