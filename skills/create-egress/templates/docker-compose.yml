@@ -1,0 +1,30 @@
+name: ${STACK}
+
+# One WireGuard tunnel in gluetun, exposed as an HTTP proxy on the host's loopback only.
+# Fail-closed: gluetun's firewall drops all traffic when the tunnel is down.
+services:
+  ${STACK}:
+    image: qmcgaw/gluetun:latest
+    container_name: ${STACK}
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    environment:
+      TZ: ${TZ}
+      VPN_SERVICE_PROVIDER: custom
+      VPN_TYPE: wireguard
+      WIREGUARD_ENDPOINT_IP: ${WIREGUARD_ENDPOINT_IP}
+      WIREGUARD_ENDPOINT_PORT: ${WIREGUARD_ENDPOINT_PORT}
+      WIREGUARD_PUBLIC_KEY: ${WIREGUARD_PUBLIC_KEY}
+      WIREGUARD_PRIVATE_KEY: ${WIREGUARD_PRIVATE_KEY}
+      WIREGUARD_PRESHARED_KEY: ${WIREGUARD_PRESHARED_KEY}
+      WIREGUARD_ADDRESSES: ${WIREGUARD_ADDRESSES}
+      HTTPPROXY: "on"
+      HTTPPROXY_LOG: "off"
+      DNS_ADDRESS: 10.255.255.1
+      PUBLICIP_API: ipinfo
+      UPDATER_PERIOD: "0"
+    ports:
+      - "127.0.0.1:${PROXY_PORT}:8888/tcp"
+    volumes:
+      - ./data:/gluetun
