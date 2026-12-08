@@ -1,6 +1,6 @@
 ---
 name: create-egress
-description: Create VPN egresses for agent tools or browsing - fail-closed WireGuard proxies, one country or several in one container (Windscribe, any .conf).
+description: Create VPN egresses for tools or browsing: fail-closed WireGuard proxies, one country or several per container (Windscribe, any .conf).
 ---
 
 # Create a VPN egress
