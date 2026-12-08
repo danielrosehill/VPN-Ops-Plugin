@@ -1,12 +1,33 @@
 {
   "name": "vpn-ops",
-  "version": "1.0.0",
-  "description": "VPN egress for agent tools: deploy a fail-closed WireGuard egress container (Windscribe, any provider) on a Docker host and route CLI sweeps through it.",
-  "author": {"name": "Daniel Rosehill", "url": "https://github.com/danielrosehill"},
+  "version": "1.1.0",
+  "description": "VPN egress proxies for agent tools and browsing: fail-closed WireGuard containers (Windscribe, any provider), one country or several in one container.",
+  "author": {
+    "name": "Daniel Rosehill",
+    "url": "https://github.com/danielrosehill"
+  },
   "repository": "https://github.com/danielrosehill/VPN-Ops-Plugin",
   "license": "MIT",
-  "keywords": ["vpn", "wireguard", "windscribe", "gluetun", "egress", "proxy", "opsec", "osint", "docker"],
-  "userConfig": {"data_dir": {"type": "directory", "title": "Data folder",
-    "description": "Your egress register (egresses.json). Leave empty to follow your default pattern (~/.config/plugin-data.env), else ~/.claude-user-data/vpn-ops/",
-    "required": false}}
+  "keywords": [
+    "docker",
+    "egress",
+    "gluetun",
+    "multi-country",
+    "opsec",
+    "osint",
+    "proxy",
+    "socks5",
+    "vpn",
+    "windscribe",
+    "wireguard",
+    "wireproxy"
+  ],
+  "userConfig": {
+    "data_dir": {
+      "type": "directory",
+      "title": "Data folder",
+      "description": "Your egress register (egresses.json). Leave empty to follow your default pattern (~/.config/plugin-data.env), else ~/.claude-user-data/vpn-ops/",
+      "required": false
+    }
+  }
 }

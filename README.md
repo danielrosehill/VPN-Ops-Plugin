@@ -1,16 +1,18 @@
 # VPN Ops
 
-VPN egress for agent tools. Deploy a fail-closed WireGuard egress container (gluetun) on any
-Docker host and route CLI jobs (OSINT username sweeps, lookups, scraping) through it, so they
-never leave from your own IP and nothing else on the network changes.
+VPN egress for agent tools and browsing. Deploy fail-closed WireGuard egress proxies on any Docker
+host: one country in a gluetun container, or several countries in one wireproxy container (HTTP +
+SOCKS5 per country). Route CLI jobs (OSINT username sweeps, lookups, scraping) or a browser through
+them, so traffic never leaves from your own IP and nothing else on the network changes.
 
 ## Skills
 
-- `create-egress`: get a WireGuard config (Windscribe config generator walkthrough: location,
-  port, keypair; other providers too), turn it into gluetun env without printing keys, deploy the
-  container with a loopback-only HTTP proxy, and verify the exit IP and fail-closed behaviour.
+- `create-egress`: get WireGuard configs (Windscribe config generator walkthrough: location, port,
+  keypair, the five-keypair limit and sharing one keypair across countries; other providers too),
+  store them without printing keys, deploy single (gluetun) or multi-country (wireproxy) mode, and
+  verify every exit and the fail-closed behaviour.
 - `use-egress`: pre-flight exit-IP check, then run Maigret, Sherlock, curl or any proxy-aware tool
-  through the egress.
+  through the egress; skips egresses you reserved for your own use.
 
 ## Scripts
 

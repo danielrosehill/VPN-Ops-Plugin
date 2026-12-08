@@ -1,0 +1,29 @@
+name: ${STACK}
+
+# Several WireGuard egresses in one container (wireproxy, userspace: no NET_ADMIN, no tun device).
+# EGRESS_LIST: space-separated CC:HTTPPORT:SOCKSPORT. For each CC, .env holds EGRESS_WG_<CC>_CONF_B64
+# (base64 of that country's WireGuard .conf). Add one ports pair per country, bound to BIND_IP.
+services:
+  ${STACK}:
+    build: .
+    image: ${STACK}:local
+    container_name: ${STACK}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/run/egress:size=1m,mode=0700,uid=10001"]
+    env_file: .env
+    environment:
+      TZ: ${TZ}
+      EGRESS_LIST: "${EGRESS_LIST}"
+    ports:
+      # - "${BIND_IP}:8881:8881"   # CC1 HTTP
+      # - "${BIND_IP}:1081:1081"   # CC1 SOCKS5
+    healthcheck:
+      # one /readyz per tunnel: 9500, 9501, ... in EGRESS_LIST order
+      test: ["CMD-SHELL", "n=$$(echo $$EGRESS_LIST | wc -w); i=0; while [ $$i -lt $$n ]; do curl -fsS -m 5 http://127.0.0.1:$$((9500+i))/readyz >/dev/null || exit 1; i=$$((i+1)); done"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 40s
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"   # local build; refresh with `docker compose build --pull`

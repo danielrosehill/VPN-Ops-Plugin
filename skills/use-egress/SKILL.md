@@ -12,7 +12,9 @@ Route one job through an egress made by `create-egress`, so it never leaves from
 - The job: a command, a username sweep, a lookup.
 - Which egress: by name from `egresses.json` (data folder:
   `CLAUDE_PLUGIN_DATA="${CLAUDE_PLUGIN_DATA}" PLUGIN_DATA_OVERRIDE="${user_config.data_dir}" bash "${CLAUDE_PLUGIN_ROOT}/scripts/overlay-paths.sh" dir`).
-  With one egress, use it. With none, run `create-egress` first.
+  With one egress, use it. With none, run `create-egress` first. **Never use an egress whose
+  entry has `agent_use: false`** (the user reserved it, e.g. for streaming); pick another country
+  or ask.
 
 ## Steps
 
@@ -25,7 +27,7 @@ Route one job through an egress made by `create-egress`, so it never leaves from
    |---|---|
    | Maigret (preferred username sweep; Sherlock fork, more sites) | `uvx maigret <user> --proxy <proxy> --timeout 15 --no-progressbar -J simple --folderoutput <dir>` |
    | Sherlock | `uvx --from sherlock-project sherlock <user> --proxy <proxy> --timeout 15 --print-found --folderoutput <dir>` |
-   | curl | `curl -x <proxy> …` |
+   | curl | `curl -x <proxy> …`, or SOCKS5: `curl --socks5-hostname <addr> …` |
    | Python requests / most CLIs | `HTTPS_PROXY=<proxy> HTTP_PROXY=<proxy> <cmd>` |
    | Playwright / Chromium | launch with `--proxy-server=<proxy>` |
 
